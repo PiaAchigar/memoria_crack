@@ -29,7 +29,7 @@ Al entrar por primera vez pide el nombre del chico y lo usa durante el juego. Se
 Los módulos de JavaScript no andan abriendo el archivo con doble clic (`file://`). Hace falta un servidor local:
 
 ```bash
-cd web
+cd memoria_crack
 npx serve .
 ```
 
@@ -40,7 +40,7 @@ Y abrir la dirección que muestra (por ejemplo http://localhost:3000).
 Opción A, con la CLI:
 
 ```bash
-cd web
+cd memoria_crack
 npx vercel        # la primera vez te pide loguearte y crear el proyecto
 npx vercel --prod
 ```
