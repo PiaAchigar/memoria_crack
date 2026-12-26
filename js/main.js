@@ -17,6 +17,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 
 function dibujar(html) {
   callar();
+  cerrarAyuda();
   pantalla += 1;
   app.innerHTML = html;
   window.scrollTo(0, 0);
@@ -67,6 +68,96 @@ function encabezado(titulo, extra = '') {
 
 function conectarVolver() {
   on('[data-ir="inicio"]', 'click', inicio);
+  conectarAyuda();
+}
+
+// ---------- AYUDA ----------
+const AYUDA = {
+  memoria: {
+    titulo: '🧠 Memoria',
+    objetivo: 'Recordar una serie de números, letras o palabras y repetirla sin equivocarte. Cuanto más larga es la serie que recordás, más fuerte está tu memoria.',
+    pasos: [
+      'Elegí un juego armado (Memoria 1, 2, 3 o 4) o armá el tuyo.',
+      'Tocá <b>¡Empezar!</b> y prestá atención: la serie aparece (o suena) de a uno.',
+      'Cuando termina, respondé: <b>igual</b> es en el mismo orden; <b>al revés</b> es del último al primero.',
+      'Te mostramos la respuesta correcta y seguís con la próxima vuelta.',
+      'Cada serie es una <b>vuelta</b>. Cuando completás todas, ves cómo te fue.',
+    ],
+    niveles: 'El nivel es la cantidad de elementos de la serie: va de 2 a 12 y arranca en 6. Con 2 aciertos seguidos subís uno; con 2 errores seguidos bajás uno. Cada forma de jugar (por ejemplo, números escuchados al revés) guarda su propio nivel.',
+    truco: 'Agrupá de a dos o tres: 7-3 · 9-1 · 5-8 es más fácil que 7, 3, 9, 1, 5, 8.',
+  },
+  deletreo: {
+    titulo: '🔤 Al revés',
+    objetivo: 'Deletrear una palabra del final al principio, guardándola en la cabeza mientras la das vuelta.',
+    pasos: [
+      'Elegí si querés ver la palabra, escucharla o que te la diga un adulto.',
+      'Tocá <b>¡Empezar!</b>: aparece (o suena) una palabra.',
+      'Escribila (o decila) letra por letra, <b>empezando por la última</b>. Ejemplo: GOL → L, O, G.',
+      'No hace falta poner tildes.',
+    ],
+    niveles: 'El nivel es la cantidad de letras de la palabra: va de 3 a 10 y arranca en 5. Con 2 aciertos seguidos subís uno; con 2 errores seguidos bajás uno.',
+    truco: 'Antes de escribir, mirá la palabra en tu cabeza y leela desde atrás.',
+  },
+  lancha: {
+    titulo: '🚤 Lancha al pique',
+    objetivo: 'Llevar la lancha hasta el pique 🐟 con la menor cantidad de movidas posible. Es un juego de <b>planificar</b>: pensar el camino antes de moverte.',
+    pasos: [
+      'Mové la lancha con las flechas, el teclado o deslizando el dedo.',
+      'La lancha <b>no frena</b> hasta chocar con una piedra 🪨 o con el borde.',
+      'Tiene que quedar parada justo en el pique. Si pasa de largo, no cuenta.',
+      'Arriba ves cuántas movidas llevás y el mínimo posible.',
+      'Si te trabás, tocá <b>Empezar de nuevo</b>. Después de 2 veces aparece una 💡 pista.',
+    ],
+    niveles: 'Hay 12 niveles. En cada uno el mapa es más grande y el camino más largo. Si llegás en el mínimo de movidas ganás ⭐⭐⭐ y pasás al nivel siguiente; con un par de movidas de más ganás ⭐⭐, y si no, ⭐.',
+    truco: 'Empezá a pensar desde el pique: ¿contra qué piedra o borde puede frenar la lancha ahí?',
+  },
+  lectura: {
+    titulo: '📖 Anotar lectura',
+    objetivo: 'Llevar la cuenta de lo que leés cada día. La meta es juntar <b>20 minutos por día</b> entre ejercicios y lectura.',
+    pasos: [
+      'Escribí el nombre del libro que estás leyendo (queda guardado).',
+      'Tocá cuántos minutos leíste.',
+      'Se suman a la barra de hoy y ganás 5 puntos por minuto.',
+    ],
+    niveles: 'Acá no hay niveles: cada minuto de lectura suma puntos para subir de rango.',
+  },
+};
+
+let dialogo = null;
+function cerrarAyuda() {
+  if (dialogo) { dialogo.close(); dialogo.remove(); dialogo = null; }
+}
+function botonAyuda(k) {
+  return `<button type="button" class="ayuda" data-ayuda="${k}" aria-label="Cómo se juega">?</button>`;
+}
+function abrirAyuda(k) {
+  const a = AYUDA[k];
+  if (!a) return;
+  cerrarAyuda();
+  dialogo = document.createElement('dialog');
+  dialogo.className = 'modal';
+  dialogo.setAttribute('aria-labelledby', 'ayuda-titulo');
+  dialogo.innerHTML = `
+    <div class="modal-cab">
+      <h2 id="ayuda-titulo">${a.titulo}</h2>
+      <button type="button" class="cerrar" aria-label="Cerrar">✕</button>
+    </div>
+    <h3>🎯 Objetivo</h3>
+    <p>${a.objetivo}</p>
+    <h3>🕹️ Cómo se juega</h3>
+    <ol>${a.pasos.map((x) => `<li>${x}</li>`).join('')}</ol>
+    <h3>📈 Niveles</h3>
+    <p>${a.niveles}</p>
+    ${a.truco ? `<p class="truco">💡 ${a.truco}</p>` : ''}
+    <button type="button" class="primario" data-cerrar>¡Entendido!</button>`;
+  document.body.appendChild(dialogo);
+  dialogo.querySelectorAll('.cerrar, [data-cerrar]').forEach((b) => b.addEventListener('click', cerrarAyuda));
+  dialogo.addEventListener('click', (e) => { if (e.target === dialogo) cerrarAyuda(); });
+  dialogo.addEventListener('cancel', (e) => { e.preventDefault(); cerrarAyuda(); });
+  dialogo.showModal();
+}
+function conectarAyuda() {
+  on('[data-ayuda]', 'click', (e) => abrirAyuda(e.currentTarget.dataset.ayuda));
 }
 
 function mostrarItem(tipo, x) {
@@ -172,33 +263,73 @@ function grupo(nombre, titulo, valor) {
 
 const claveMemoria = (c) => `mem-${c.tipo}-${c.orden}-${c.canal === 'ver' ? 'ver' : 'oir'}`;
 
+const VUELTAS_MIN = 6;
+const VUELTAS_MAX = 20;
+
+// Juegos armados. Comparten el nivel con la misma combinación armada a mano.
+const PRESETS = [
+  { nombre: 'Memoria 1', tipo: 'numeros', tema: 'mezcla', canal: 'oir', orden: 'igual', vueltas: 8 },
+  { nombre: 'Memoria 2', tipo: 'palabras', tema: 'mezcla', canal: 'ver', orden: 'igual', vueltas: 10 },
+  { nombre: 'Memoria 3', tipo: 'numeros', tema: 'mezcla', canal: 'oir', orden: 'reves', vueltas: 8 },
+  { nombre: 'Memoria 4', tipo: 'letras', tema: 'mezcla', canal: 'ver', orden: 'reves', vueltas: 10 },
+];
+
+const etiqueta = (grupoOpc, v) => OPC[grupoOpc].find(([k]) => k === v)?.[1] || v;
+const describir = (c) => `${etiqueta('canal', c.canal)} · ${etiqueta('tipo', c.tipo)} · ${c.orden === 'reves' ? 'al revés' : 'igual'}`;
+
+let armarAbierto = false;
+
 function memoriaElegir() {
-  const c = S.getAjuste('memoria', { tipo: 'numeros', tema: 'futbol', canal: 'oir', orden: 'igual' });
+  const c = { tipo: 'numeros', tema: 'futbol', canal: 'oir', orden: 'igual', vueltas: VUELTAS_MIN, ...S.getAjuste('memoria', {}) };
+  c.vueltas = Math.min(VUELTAS_MAX, Math.max(VUELTAS_MIN, Number(c.vueltas) || VUELTAS_MIN));
   const pintar = () => {
     const est = S.getNivel(claveMemoria(c), L.NIVEL_INICIAL);
     dibujar(`
-      ${encabezado('Memoria')}
-      ${grupo('tipo', '¿Qué vas a recordar?', c.tipo)}
-      ${c.tipo === 'palabras' ? grupo('tema', 'Tema de las palabras', c.tema) : ''}
-      ${grupo('canal', '¿Cómo te lo damos?', c.canal)}
-      ${grupo('orden', '¿En qué orden lo decís?', c.orden)}
-      <div class="card centro">
-        <p>Nivel actual: <b class="enorme">${est.nivel}</b> elementos</p>
-        <p class="suave chico">Mejor nivel: ${est.mejor}. Sube con 2 aciertos seguidos y baja con 2 errores seguidos.</p>
-        ${c.canal === 'oir' && !hayVoz() ? '<p class="aviso">Este dispositivo no tiene voz. Elegí "Ver" o que te lo diga un adulto.</p>' : ''}
+      ${encabezado('Memoria', botonAyuda('memoria'))}
+      <h2 class="seccion">Juegos armados</h2>
+      <div class="presets">
+        ${PRESETS.map((pr, i) => `
+          <button class="preset" data-preset="${i}">
+            <b>${pr.nombre}</b>
+            <span>${describir(pr)}</span>
+            <small>${pr.vueltas} vueltas · nivel ${S.getNivel(claveMemoria(pr), L.NIVEL_INICIAL).nivel}</small>
+          </button>`).join('')}
       </div>
-      <button class="primario" id="jugar">Jugar</button>
-      <p class="suave chico centro">Ideal: unos 10 minutos seguidos.</p>
+      ${!hayVoz() ? '<p class="aviso chico">Este dispositivo no tiene voz: los juegos con 🎧 no van a sonar.</p>' : ''}
+      <button class="armar ${armarAbierto ? 'abierto' : ''}" id="armar" aria-expanded="${armarAbierto}">⚙️ Armar el mío <span>${armarAbierto ? '▲' : '▼'}</span></button>
+      ${armarAbierto ? `
+        ${grupo('tipo', '¿Qué vas a recordar?', c.tipo)}
+        ${c.tipo === 'palabras' ? grupo('tema', 'Tema de las palabras', c.tema) : ''}
+        ${grupo('canal', '¿Cómo te lo damos?', c.canal)}
+        ${grupo('orden', '¿En qué orden lo decís?', c.orden)}
+        <fieldset class="grupo">
+          <legend>¿Cuántas vueltas?</legend>
+          <div class="contador">
+            <button type="button" class="opc" id="menos" aria-label="Menos vueltas" ${c.vueltas <= VUELTAS_MIN ? 'disabled' : ''}>−</button>
+            <span><b class="enorme">${c.vueltas}</b> vueltas</span>
+            <button type="button" class="opc" id="mas" aria-label="Más vueltas" ${c.vueltas >= VUELTAS_MAX ? 'disabled' : ''}>+</button>
+          </div>
+        </fieldset>
+        <div class="card centro">
+          <p>Nivel actual: <b class="enorme">${est.nivel}</b> elementos</p>
+          <p class="suave chico">Mejor nivel: ${est.mejor}. Sube con 2 aciertos seguidos y baja con 2 errores seguidos.</p>
+          ${c.canal === 'oir' && !hayVoz() ? '<p class="aviso">Este dispositivo no tiene voz. Elegí "Ver" o que te lo diga un adulto.</p>' : ''}
+        </div>
+        <button class="primario" id="jugar">Jugar</button>` : ''}
     `);
     conectarVolver();
-    app.querySelectorAll('.grupo').forEach((g) => {
+    const guardar = () => { const y = window.scrollY; S.setAjuste('memoria', c); pintar(); window.scrollTo(0, y); };
+    app.querySelectorAll('.grupo[data-grupo]').forEach((g) => {
       g.querySelectorAll('.opc').forEach((b) => b.addEventListener('click', () => {
         c[g.dataset.grupo] = b.dataset.v;
-        S.setAjuste('memoria', c);
-        pintar();
+        guardar();
       }));
     });
-    on('#jugar', 'click', () => memoriaJugar({ ...c }));
+    on('#menos', 'click', () => { c.vueltas = Math.max(VUELTAS_MIN, c.vueltas - 1); guardar(); });
+    on('#mas', 'click', () => { c.vueltas = Math.min(VUELTAS_MAX, c.vueltas + 1); guardar(); });
+    on('#armar', 'click', () => { const y = window.scrollY; armarAbierto = !armarAbierto; pintar(); window.scrollTo(0, y); });
+    on('[data-preset]', 'click', (e) => memoriaJugar({ ...PRESETS[Number(e.currentTarget.dataset.preset)] }));
+    on('#jugar', 'click', () => memoriaJugar({ ...c, nombre: 'Mi juego' }));
   };
   pintar();
 }
@@ -206,13 +337,15 @@ function memoriaElegir() {
 function memoriaJugar(cfg) {
   const sesion = { inicio: Date.now(), racha: 0, aciertos: 0, intentos: 0, avisoDiez: false };
   const clave = claveMemoria(cfg);
+  const total = cfg.vueltas || VUELTAS_MIN;
+  let vuelta = 1;
   const reves = cfg.orden === 'reves';
   let ultima = [];
 
   const cabecera = (est) => `
     <header class="top">
       <button class="volver" data-salir>← Salir</button>
-      <h1>Nivel ${est.nivel}</h1>
+      <h1>Nivel ${est.nivel}<small class="vuelta">Vuelta ${vuelta} de ${total}</small></h1>
       <div class="top-extra"><span class="reloj">0:00</span> · ⭐ ${S.getDatos().puntos || 0}</div>
     </header>`;
   const conectarSalir = (id) => {
@@ -229,7 +362,7 @@ function memoriaJugar(cfg) {
       <div class="card centro">
         <p class="grande-txt">Vas a ${cfg.canal === 'ver' ? 'ver' : 'escuchar'} <b>${cuantos}</b>.</p>
         <p>${instr}</p>
-        ${sesion.intentos ? `<p class="suave">Hoy en esta tanda: ${sesion.aciertos} de ${sesion.intentos} · racha ${sesion.racha}</p>` : ''}
+        ${sesion.intentos ? `<p class="suave">En esta tanda: ${sesion.aciertos} de ${sesion.intentos} · racha ${sesion.racha}</p>` : `<p class="suave">${esc(cfg.nombre || 'Memoria')}: ${total} vueltas</p>`}
         ${sesion.avisoDiez ? '<p class="ok">¡Ya hiciste 10 minutos! Podés seguir o terminar.</p>' : ''}
       </div>
       <button class="primario" id="empezar">${cfg.canal === 'adulto' ? 'Mostrar al adulto' : '¡Empezar!'}</button>
@@ -405,20 +538,22 @@ function memoriaJugar(cfg) {
         ${cambio > 0 ? `<p class="ok">¡Subiste al nivel ${estado.nivel}!</p>` : ''}
         ${cambio < 0 ? `<p class="aviso">Bajamos a ${estado.nivel} para afirmar. Ya vas a volver a subir.</p>` : ''}
       </div>
-      <div class="dos">
-        <button class="secundario" id="fin">Terminar</button>
-        <button class="primario" id="sig">Siguiente</button>
-      </div>
+      ${vuelta >= total ? `
+        <button class="primario" id="fin">Ver cómo me fue</button>` : `
+        <div class="dos">
+          <button class="secundario" id="fin">Terminar</button>
+          <button class="primario" id="sig">Siguiente</button>
+        </div>`}
     `);
     conectarSalir(id);
-    on('#sig', 'click', previa);
-    on('#fin', 'click', () => resumenTanda(sesion, memoriaElegir));
+    on('#sig', 'click', () => { vuelta += 1; previa(); });
+    on('#fin', 'click', () => resumenTanda(sesion, memoriaElegir, () => memoriaJugar(cfg)));
   }
 
   previa();
 }
 
-function resumenTanda(sesion, volver) {
+function resumenTanda(sesion, volver, repetir = null) {
   const min = Math.round((Date.now() - sesion.inicio) / 60000);
   dibujar(`
     ${encabezado('Fin de la tanda')}
@@ -427,10 +562,13 @@ function resumenTanda(sesion, volver) {
       <p>aciertos en ${min} min</p>
       <p class="suave">⭐ Total: ${S.getDatos().puntos || 0} puntos</p>
     </div>
-    <button class="primario" id="otra">Otra tanda</button>
+    ${repetir ? `
+      <button class="primario" id="repetir">Jugar otra vez</button>
+      <button class="link" id="otra">Elegir otro juego</button>` : '<button class="primario" id="otra">Otra tanda</button>'}
   `);
   conectarVolver();
   on('#otra', 'click', volver);
+  on('#repetir', 'click', repetir);
 }
 
 // ---------- AL REVÉS (deletreo) ----------
@@ -441,7 +579,7 @@ function deletreoElegir() {
   const pintar = () => {
     const est = S.getNivel(claveDeletreo(c.canal), 5);
     dibujar(`
-      ${encabezado('Al revés')}
+      ${encabezado('Al revés', botonAyuda('deletreo'))}
       <div class="card">
         <p>Te damos <b>una palabra</b> y la tenés que deletrear <b>al revés</b>.</p>
         <p class="suave">Ejemplo: GOL → L, O, G</p>
@@ -598,7 +736,7 @@ function lanchaJugar(puzzle = null) {
   const t0 = Date.now();
 
   const id = dibujar(`
-    ${encabezado(`Lancha al pique · Nivel ${est.nivel}`)}
+    ${encabezado(`Lancha al pique · Nivel ${est.nivel}`, botonAyuda('lancha'))}
     <p class="centro chico suave">La lancha va derecho hasta chocar con una piedra o el borde. Tiene que <b>frenar justo</b> en el pique 🐟.</p>
     <div class="marcador">
       <span>Movidas: <b id="movs">0</b></span>
@@ -714,7 +852,7 @@ function lectura() {
   const hoy = L.diaLocal();
   const leidoHoy = S.getDatos().registros.filter((x) => x.dia === hoy && x.ej === 'lectura').reduce((s, x) => s + x.ms, 0) / 60000;
   dibujar(`
-    ${encabezado('Lectura')}
+    ${encabezado('Lectura', botonAyuda('lectura'))}
     ${barraHoy()}
     <div class="card">
       <label class="suave" for="libro">Libro que estás leyendo</label>

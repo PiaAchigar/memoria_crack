@@ -214,3 +214,45 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--amarillo); 
   * { animation: none !important; transition: none !important; }
 }
 .portada .saludo { font-size: 1.25rem; font-weight: 700; margin: .25rem 0 0; }
+
+/* ayuda */
+.ayuda {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--amarillo); color: #1a1a1a;
+  font-weight: 800; font-size: 1.2rem; line-height: 1;
+}
+.modal {
+  width: min(92vw, 520px); max-height: 86vh; overflow-y: auto;
+  background: var(--card); color: var(--texto);
+  border: 0; border-radius: 20px; padding: 18px 20px 20px;
+}
+.modal::backdrop { background: rgba(5, 10, 20, 0.75); }
+.modal-cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.modal-cab h2 { margin: 0; font-size: 1.3rem; }
+.modal h3 { font-size: 1rem; margin: 16px 0 4px; color: var(--amarillo); }
+.modal ol { margin: 4px 0; padding-left: 1.3em; }
+.modal li { margin: 6px 0; }
+.modal .truco { background: var(--card2); border-radius: 12px; padding: 10px 12px; margin: 14px 0; }
+.modal .primario { margin-top: 10px; }
+.cerrar { background: var(--card2); width: 40px; height: 40px; border-radius: 50%; flex: none; }
+
+/* memoria: juegos armados */
+.seccion { color: var(--suave); font-size: 0.95rem; font-weight: 600; margin: 14px 0 8px; }
+.presets { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.preset {
+  background: var(--card2); text-align: left; padding: 12px 14px; min-height: 96px;
+  display: flex; flex-direction: column; gap: 2px;
+  border: 2px solid transparent;
+}
+.preset:hover { border-color: var(--amarillo); }
+.preset b { font-size: 1.1rem; }
+.preset span { font-size: 0.85rem; }
+.preset small { color: var(--suave); font-size: 0.78rem; }
+.armar {
+  width: 100%; margin: 16px 0 4px; padding: 14px 16px;
+  background: var(--card); text-align: left; font-weight: 700;
+  display: flex; justify-content: space-between;
+}
+.contador { display: flex; align-items: center; justify-content: center; gap: 18px; }
+.contador .opc { flex: 0 0 56px; font-size: 1.5rem; font-weight: 800; }
+.top h1 .vuelta { display: block; font-size: 0.8rem; font-weight: 500; color: var(--suave); }
